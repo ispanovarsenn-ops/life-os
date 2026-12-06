@@ -263,7 +263,7 @@ svg{display:block}
 /* sheet */
 .scrim{position:absolute;inset:0;z-index:40;background:rgba(5,6,10,.55);opacity:0;pointer-events:none;transition:opacity .3s}
 .sheet{position:absolute;left:8px;right:8px;bottom:8px;z-index:41;border-radius:40px;padding:12px 20px 28px;background:var(--sheet);border:1px solid rgba(var(--fg),.1);
-  backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);transform:translateY(105%);transition:transform .45s var(--ease)}
+  backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);transform:translateY(calc(100% + 48px + env(safe-area-inset-bottom,0px)));transition:transform .45s var(--ease)}
 .open .scrim{opacity:1;pointer-events:auto}
 .open .sheet{transform:none}
 .grabber{width:40px;height:5px;border-radius:3px;background:rgba(var(--fg),.2);margin:0 auto 20px}
@@ -955,9 +955,12 @@ body[data-theme="light"] .seg{background:rgba(255,255,255,.55)}
 /* ---------- installed as an app (PWA): just the app, edge to edge ---------- */
 @media (display-mode: standalone){
   .intro,.case,.ambient{display:none}
-  .stage{display:block;padding:0;min-height:100svh}
-  .phone{width:100%;height:100svh;min-height:0;border-radius:0;padding:0;background:none!important;box-shadow:none!important;zoom:1!important}
-  .screen{border-radius:0;height:100%;min-height:0}
+  /* iOS reports 100vh/100svh without the status bar in home-screen apps, which left a dead strip at the bottom.
+     Pin the app to the real screen edges instead. */
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  .stage{display:block;padding:0;min-height:0}
+  .phone{position:fixed;inset:0;width:auto;height:auto;min-height:0;border-radius:0;padding:0;background:none!important;box-shadow:none!important;zoom:1!important}
+  .screen{border-radius:0;width:100%;height:100%;min-height:0}
   .island,.status{display:none}
   .scroll{position:absolute;inset:0;height:auto;padding-top:calc(env(safe-area-inset-top,0px) + 8px);padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))}
   .tabbar{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
@@ -968,6 +971,18 @@ body[data-theme="light"] .seg{background:rgba(255,255,255,.55)}
   .home{padding-top:calc(env(safe-area-inset-top,0px) + 14px)}
   .sheet{bottom:calc(8px + env(safe-area-inset-bottom,0px))}
 }
+
+/* ---------- capture mode (?shot): just the screen, no frame, no motion ---------- */
+html.shot .intro,html.shot .case,html.shot .ambient,html.shot .grain{display:none!important}
+html.shot .stage{display:block;padding:0;min-height:0}
+html.shot .phone{width:100vw;height:100vh;min-height:0;border-radius:0;padding:0;background:none!important;box-shadow:none!important;zoom:1!important}
+html.shot .screen{border-radius:0;height:100vh;min-height:0}
+html.shot .island{display:block!important}
+html.shot .status{display:flex!important}
+html.shot .scroll{position:absolute!important;inset:0;height:auto!important;padding-top:64px!important}
+html.shot *,html.shot *::before,html.shot *::after{transition:none!important;animation-play-state:paused!important}
+html.shot .prog i.active span{width:45%;animation:none!important}
+html.shot .toast,html.shot .undo{display:none!important}
 </style>
 </head>
 <body data-phase="morning">
@@ -2329,6 +2344,30 @@ setMode('loading');
 playSplash(()=>{ setTimeout(()=>setMode('normal'), 700); });
 
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){ addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
+
+/* capture mode: ?shot&phase=day&theme=light&tab=money&layer=story&slide=2&scroll=300 */
+(function(){
+  const Q = new URLSearchParams(location.search); if(!Q.has('shot')) return;
+  document.documentElement.classList.add('shot');
+  setTimeout(()=>{
+    const sp=document.getElementById('splash'); sp.classList.remove('on');
+    setMode(Q.get('mode')||'normal');
+    if(Q.get('theme')){ state.themeMode=Q.get('theme'); }
+    setPhase(Q.get('phase')||'morning', true); applyTheme();
+    const tab=Q.get('tab'); if(tab && tab!=='feed') goTab(tab);
+    const L=Q.get('layer');
+    if(L==='story'){ openStory(); sIdx=+(Q.get('slide')||0); renderStory(); }
+    if(L==='chat'){ openChat(Q.get('q')); }
+    if(L==='lock') openLock();
+    if(L==='home') openHome();
+    if(L==='profile') openProfile();
+    if(L==='patterns') openPatterns();
+    if(L==='notes') openLib('notes');
+    if(L==='goals') openLib('goals');
+    if(Q.get('sheet')==='orb') document.getElementById('orb').click();
+    const sc=Q.get('scroll'); if(sc!==null){ const el=document.getElementById('scroll'); el.style.scrollBehavior='auto'; setTimeout(()=>{ el.scrollTop=+sc; },50); }
+  }, 2200);
+})();
 </script>
 </body>
 </html>
