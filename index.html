@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Life OS">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -953,21 +953,14 @@ body[data-theme="light"] .seg{background:rgba(255,255,255,.55)}
 
 
 /* ---------- installed as an app (PWA): just the app, edge to edge ---------- */
-/* iPhone home-screen app: the viewport (100%, 100vh, even position:fixed) ends one status bar short of the
-   bottom of the screen, so add that strip back. CSS only, no measuring in JS. */
-@supports (-webkit-touch-callout: none){
-  @media (display-mode: standalone){
-    .phone{height:calc(100% + env(safe-area-inset-top,0px))!important}
-  }
-}
 @media (display-mode: standalone){
   .intro,.case,.ambient{display:none}
-  /* iOS reports 100vh/100svh without the status bar in home-screen apps, which left a dead strip at the bottom.
-     Pin the app to the real screen edges instead. */
+  /* The status bar is solid ("black"), not translucent: with a translucent bar iOS leaves a dead strip
+     at the bottom of home-screen apps, one status bar tall. With a solid bar the app fills the screen below it. */
   html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   .stage{display:block;padding:0;min-height:0}
-  html,body{background:var(--screen)}
-  .phone{position:fixed;top:0;left:0;right:0;bottom:auto;width:auto;height:100%;min-height:0;border-radius:0;padding:0;background:none!important;box-shadow:none!important;zoom:1!important}
+  html,body{background:#000}
+  .phone{position:fixed;inset:0;width:auto;height:auto;min-height:0;border-radius:0;padding:0;background:none!important;box-shadow:none!important;zoom:1!important}
   .screen{border-radius:0;width:100%;height:100%;min-height:0}
   .island,.status{display:none}
   .scroll{position:absolute;inset:0;height:auto;padding-top:calc(env(safe-area-inset-top,0px) + 8px);padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))}
@@ -2057,7 +2050,7 @@ function renderProfile(){
       <button class="row" data-export><span class="ic">${I.down.replace('width="10" height="10"','width="16" height="16"')}</span><div class="txt"><b>Export my data</b></div><span class="val">${I.chev}</span></button>
       <button class="row danger" data-delete><span class="ic">${I.plus.replace('<path','<path transform="rotate(45 12 12)"')}</span><div class="txt"><b>Delete everything</b><small>Removes all data Life OS has read</small></div></button>
     </div>
-    <div class="foot-note">Life OS 1.4 · build 5 · Made for one person: you</div>`;
+    <div class="foot-note">Life OS 1.4 · build 6 · Made for one person: you</div>`;
 }
 function openProfile(){ renderProfile(); document.getElementById('profBody').scrollTop=0; openLayer('profile'); }
 document.getElementById('profBody').addEventListener('click',e=>{

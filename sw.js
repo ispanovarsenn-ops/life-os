@@ -1,5 +1,5 @@
 // Life OS service worker: works offline after the first visit.
-const CACHE = 'life-os-v5';
+const CACHE = 'life-os-v6';
 const CORE = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon.png'];
 
