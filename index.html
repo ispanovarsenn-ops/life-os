@@ -963,10 +963,11 @@ body[data-theme="light"] .seg{background:rgba(255,255,255,.55)}
   .phone{position:fixed;inset:0;width:auto;height:auto;min-height:0;border-radius:0;padding:0;background:none!important;box-shadow:none!important;zoom:1!important}
   .screen{border-radius:0;width:100%;height:100%;min-height:0}
   .island,.status{display:none}
-  .scroll{position:absolute;inset:0;height:auto;padding-top:calc(env(safe-area-inset-top,0px) + 8px);padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))}
-  .tabbar{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  .scroll{position:absolute;inset:0;height:auto;padding-top:calc(env(safe-area-inset-top,0px) + 8px);padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+  /* sit the floating tab bar just above the home indicator, not a full safe-area plus margin above it */
+  .tabbar{bottom:max(10px, calc(env(safe-area-inset-bottom,0px) - 12px))}
   .lay-top,.prog,.onb-dots{padding-top:calc(env(safe-area-inset-top,0px) + 10px)}
-  .undo{bottom:calc(98px + env(safe-area-inset-bottom,0px))}
+  .undo{bottom:max(92px, calc(env(safe-area-inset-bottom,0px) + 70px))}
   .toast{top:calc(env(safe-area-inset-top,0px) + 8px)}
   .lock-date{margin-top:calc(env(safe-area-inset-top,0px) + 30px)}
   .home{padding-top:calc(env(safe-area-inset-top,0px) + 14px)}
@@ -2050,7 +2051,7 @@ function renderProfile(){
       <button class="row" data-export><span class="ic">${I.down.replace('width="10" height="10"','width="16" height="16"')}</span><div class="txt"><b>Export my data</b></div><span class="val">${I.chev}</span></button>
       <button class="row danger" data-delete><span class="ic">${I.plus.replace('<path','<path transform="rotate(45 12 12)"')}</span><div class="txt"><b>Delete everything</b><small>Removes all data Life OS has read</small></div></button>
     </div>
-    <div class="foot-note">Life OS 1.4 · build 6 · Made for one person: you</div>`;
+    <div class="foot-note">Life OS 1.4 · build 7 · Made for one person: you</div>`;
 }
 function openProfile(){ renderProfile(); document.getElementById('profBody').scrollTop=0; openLayer('profile'); }
 document.getElementById('profBody').addEventListener('click',e=>{
