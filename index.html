@@ -2049,7 +2049,7 @@ function renderProfile(){
       <button class="row" data-export><span class="ic">${I.down.replace('width="10" height="10"','width="16" height="16"')}</span><div class="txt"><b>Export my data</b></div><span class="val">${I.chev}</span></button>
       <button class="row danger" data-delete><span class="ic">${I.plus.replace('<path','<path transform="rotate(45 12 12)"')}</span><div class="txt"><b>Delete everything</b><small>Removes all data Life OS has read</small></div></button>
     </div>
-    <div class="foot-note">Life OS 1.4 · Made for one person: you</div>`;
+    <div class="foot-note">Life OS 1.4 · build 3 · Made for one person: you</div>`;
 }
 function openProfile(){ renderProfile(); document.getElementById('profBody').scrollTop=0; openLayer('profile'); }
 document.getElementById('profBody').addEventListener('click',e=>{
@@ -2343,7 +2343,18 @@ clearTimeout(window.__introT);
 setMode('loading');
 playSplash(()=>{ setTimeout(()=>setMode('normal'), 700); });
 
-if('serviceWorker' in navigator && location.protocol.startsWith('http')){ addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
+/* PWA: register the service worker, check for updates on every launch and reload once when a new version takes over */
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if(hadController && !reloaded){ reloaded = true; location.reload(); } });
+  addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg=>{
+      reg.update().catch(()=>{});
+      document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') reg.update().catch(()=>{}); });
+    }).catch(()=>{});
+  });
+}
 
 /* capture mode: ?shot&phase=day&theme=light&tab=money&layer=story&slide=2&scroll=300 */
 (function(){
